@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Angry Politicians — The Game That Flings Back | GlassPalace Games</title>
+  <meta name="description" content="Launch politicians into their own red tape! A physics-based political satire game where you fight bureaucracy one fling at a time. Coming soon to iOS & Android.">
+  <meta property="og:title" content="Angry Politicians — The Game That Flings Back">
+  <meta property="og:description" content="Launch politicians into their own red tape! Physics-based political satire coming to iOS & Android.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://glasspalace.app">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --red: #E53935;
+      --dark-red: #B71C1C;
+      --blue: #1565C0;
+      --dark-blue: #0D47A1;
+      --white-star: #FAFAFA;
+      --gold: #FFD54F;
+      --dark-gold: #F9A825;
+      --navy: #1B2838;
+      --gray-100: #F1F5F9;
+      --gray-400: #94A3B8;
+      --gray-600: #475569;
+      --gray-900: #0F172A;
+      --green: #43A047;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--white-star);
+      background: var(--navy);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* NAV */
+    nav {
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: sticky; top: 0;
+      background: rgba(27,40,56,0.95);
+      backdrop-filter: blur(10px); z-index: 100;
+    }
+    nav .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo {
+      font-family: 'Bangers', cursive;
+      font-size: 1.6rem; color: var(--gold); letter-spacing: 1px;
+    }
+    .logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a {
+      color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.9rem;
+      font-weight: 500; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      background: var(--red); color: var(--white-star); border: none; padding: 10px 24px;
+      border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      transition: all 0.2s; text-decoration: none; display: inline-block;
+    }
+    .nav-cta:hover { background: var(--dark-red); transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+      position: relative;
+      background: linear-gradient(180deg, var(--navy) 0%, #0D1B2A 60%, var(--navy) 100%);
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(229,57,53,0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 30%, rgba(21,101,192,0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-badge {
+      display: inline-block; background: var(--red); color: var(--white-star);
+      font-size: 0.75rem; font-weight: 700; padding: 6px 16px;
+      border-radius: 100px; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 24px; animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(229,57,53,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(229,57,53,0); }
+    }
+    .hero h1 {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      color: var(--white-star); line-height: 1.0; margin-bottom: 8px;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-shadow: 3px 3px 0 var(--dark-red), 6px 6px 0 rgba(0,0,0,0.2);
+    }
+    .hero h1 .red { color: var(--red); }
+    .hero h1 .blue { color: #42A5F5; }
+    .hero .subtitle {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(1.2rem, 3vw, 1.8rem);
+      color: var(--gold); letter-spacing: 1px;
+      margin-bottom: 24px;
+    }
+    .hero p {
+      font-size: 1.1rem; color: rgba(255,255,255,0.7);
+      max-width: 560px; margin: 0 auto 40px;
+    }
+
+    /* GAME PREVIEW */
+    .game-preview {
+      max-width: 600px; margin: 0 auto 48px;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 20px; padding: 40px;
+      position: relative; overflow: hidden;
+    }
+    .game-preview::before {
+      content: '🏛️';
+      position: absolute; top: -20px; right: -20px;
+      font-size: 120px; opacity: 0.06;
+    }
+    .game-scene {
+      display: flex; justify-content: center; align-items: flex-end;
+      gap: 16px; margin-bottom: 24px; height: 140px;
+    }
+    .politician {
+      width: 50px; height: 50px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; animation: bounce 1.5s infinite ease-in-out;
+      cursor: default;
+    }
+    .politician:nth-child(1) { animation-delay: 0s; }
+    .politician:nth-child(2) { animation-delay: 0.3s; }
+    .politician:nth-child(3) { animation-delay: 0.6s; }
+    .politician:nth-child(4) { animation-delay: 0.9s; }
+    .politician:nth-child(5) { animation-delay: 1.2s; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    .structure {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .block {
+      width: 40px; height: 16px; border-radius: 3px;
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+    }
+    .block.red-tape { background: rgba(229,57,53,0.3); border-color: rgba(229,57,53,0.4); }
+    .slingshot {
+      display: flex; flex-direction: column; align-items: center;
+      font-size: 40px; position: relative;
+    }
+    .slingshot-label {
+      font-family: 'Bangers', cursive; font-size: 0.8rem;
+      color: var(--gold); margin-top: 4px; letter-spacing: 1px;
+    }
+    .game-tagline {
+      font-family: 'Bangers', cursive; font-size: 1.3rem;
+      color: var(--gold); letter-spacing: 1px;
+    }
+
+    /* WAITLIST FORM */
+    .waitlist-form {
+      display: flex; gap: 12px; max-width: 480px; margin: 0 auto;
+      flex-wrap: wrap; justify-content: center;
+    }
+    .waitlist-form input {
+      flex: 1; min-width: 240px; padding: 14px 20px;
+      border: 2px solid rgba(255,255,255,0.2); border-radius: 10px;
+      font-size: 1rem; background: rgba(255,255,255,0.08);
+      color: var(--white-star); font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    .waitlist-form input::placeholder { color: rgba(255,255,255,0.4); }
+    .waitlist-form input:focus {
+      outline: none; border-color: var(--gold);
+      background: rgba(255,255,255,0.12);
+    }
+    .waitlist-form button {
+      padding: 14px 32px; background: var(--red); color: var(--white-star);
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; font-family: 'Bangers', cursive;
+      letter-spacing: 1px; font-size: 1.1rem;
+    }
+    .waitlist-form button:hover { background: var(--dark-red); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(229,57,53,0.4); }
+    .waitlist-form button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .form-note {
+      font-size: 0.8rem; color: rgba(255,255,255,0.4);
+      margin-top: 12px; text-align: center;
+    }
+    #waitlist-message {
+      margin-top: 16px; padding: 12px 20px; border-radius: 10px;
+      font-weight: 600; display: none; text-align: center;
+    }
+    #waitlist-message.success { display: block; background: rgba(67,160,71,0.2); color: var(--green); border: 1px solid rgba(67,160,71,0.3); }
+    #waitlist-message.error { display: block; background: rgba(229,57,53,0.2); color: var(--red); border: 1px solid rgba(229,57,53,0.3); }
+
+    /* FEATURES */
+    .features {
+      padding: 80px 0;
+      background: linear-gradient(180deg, var(--navy) 0%, #0D1B2A 100%);
+    }
+    .features-header {
+      text-align: center; margin-bottom: 56px;
+    }
+    .features-header h2 {
+      font-family: 'Bangers', cursive; font-size: 2.4rem;
+      letter-spacing: 1px; margin-bottom: 12px;
+    }
+    .features-header p { color: rgba(255,255,255,0.6); max-width: 500px; margin: 0 auto; }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; padding: 32px;
+      transition: all 0.3s;
+    }
+    .feature-card:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.15);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      font-size: 2.2rem; margin-bottom: 16px;
+      display: block;
+    }
+    .feature-card h3 {
+      font-family: 'Bangers', cursive; font-size: 1.3rem;
+      letter-spacing: 0.5px; margin-bottom: 8px; color: var(--gold);
+    }
+    .feature-card p { font-size: 0.95rem; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
+    /* CHAPTERS PREVIEW */
+    .chapters {
+      padding: 80px 0;
+      background: var(--navy);
+    }
+    .chapters-header {
+      text-align: center; margin-bottom: 48px;
+    }
+    .chapters-header h2 {
+      font-family: 'Bangers', cursive; font-size: 2.4rem;
+      letter-spacing: 1px; margin-bottom: 12px;
+    }
+    .chapters-header p { color: rgba(255,255,255,0.6); }
+    .chapter-list {
+      display: flex; flex-direction: column; gap: 16px;
+      max-width: 640px; margin: 0 auto;
+    }
+    .chapter {
+      display: flex; align-items: center; gap: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 20px 24px;
+      transition: all 0.3s;
+    }
+    .chapter:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,213,79,0.3);
+    }
+    .chapter-num {
+      font-family: 'Bangers', cursive; font-size: 2rem;
+      color: var(--gold); min-width: 50px; text-align: center;
+    }
+    .chapter-info h4 {
+      font-family: 'Bangers', cursive; font-size: 1.15rem;
+      letter-spacing: 0.5px; margin-bottom: 2px;
+    }
+    .chapter-info p { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+    .chapter-icon { font-size: 2rem; margin-left: auto; }
+    .chapter-locked {
+      opacity: 0.4;
+    }
+    .chapter-locked .chapter-icon::after { content: ' 🔒'; font-size: 1rem; }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 80px 0;
+      text-align: center;
+      background: linear-gradient(180deg, var(--navy) 0%, #0D1B2A 50%, var(--navy) 100%);
+      position: relative;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(229,57,53,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .cta-content { position: relative; z-index: 1; }
+    .cta-section h2 {
+      font-family: 'Bangers', cursive; font-size: clamp(2rem, 5vw, 3rem);
+      letter-spacing: 1px; margin-bottom: 16px;
+    }
+    .cta-section p {
+      color: rgba(255,255,255,0.6); max-width: 480px; margin: 0 auto 32px;
+      font-size: 1.05rem;
+    }
+    .store-badges {
+      display: flex; gap: 16px; justify-content: center; margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .store-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 12px 24px; color: var(--white-star);
+      font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+      cursor: default;
+    }
+    .store-badge:hover { background: rgba(255,255,255,0.15); }
+    .store-badge .icon { font-size: 1.4rem; }
+    .store-badge .label { font-size: 0.7rem; color: rgba(255,255,255,0.5); display: block; font-weight: 400; }
+
+    /* CIVIC CROSS-PROMO */
+    .cross-promo {
+      padding: 48px 0;
+      background: rgba(21,101,192,0.1);
+      border-top: 1px solid rgba(21,101,192,0.2);
+      border-bottom: 1px solid rgba(21,101,192,0.2);
+    }
+    .cross-promo .container {
+      display: flex; align-items: center; justify-content: center;
+      gap: 32px; flex-wrap: wrap; text-align: center;
+    }
+    .cross-promo-text h3 {
+      font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;
+    }
+    .cross-promo-text p {
+      font-size: 0.9rem; color: rgba(255,255,255,0.5);
+    }
+    .cross-promo-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--blue); color: var(--white-star);
+      padding: 10px 24px; border-radius: 8px; text-decoration: none;
+      font-weight: 600; font-size: 0.9rem; transition: all 0.2s;
+    }
+    .cross-promo-link:hover { background: var(--dark-blue); transform: translateY(-1px); }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Bangers', cursive; font-size: 1.2rem;
+      color: var(--gold); margin-bottom: 8px; letter-spacing: 1px;
+    }
+    .footer-links {
+      display: flex; gap: 24px; justify-content: center; margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.3); }
+
+    /* MOBILE */
+    @media (max-width: 640px) {
+      .hero { padding: 60px 0 40px; }
+      .game-scene { gap: 8px; height: 100px; }
+      .politician { width: 36px; height: 36px; font-size: 20px; }
+      .features-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .store-badges { flex-direction: column; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="container">
+      <div class="logo">ANGRY <span>POLITICIANS</span></div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#chapters">Chapters</a>
+        <a href="#waitlist" class="nav-cta">Get Early Access</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="waitlist">
+    <div class="container hero-content">
+      <div class="hero-badge">🎮 Coming Soon — iOS & Android</div>
+      <h1>ANGRY<br><span class="red">POLITI</span><span class="blue">CIANS</span></h1>
+      <div class="subtitle">The Game That Flings Back!</div>
+      <p>Launch politicians into their own red tape. A physics-based political satire game where you fight bureaucracy one fling at a time.</p>
+
+      <!-- Game Preview -->
+      <div class="game-preview">
+        <div class="game-scene">
+          <div class="slingshot">
+            🏹
+            <div class="slingshot-label">FLING!</div>
+          </div>
+          <div style="flex:1"></div>
+          <div class="structure">
+            <div class="politician">🧑‍💼</div>
+            <div class="block red-tape"></div>
+            <div class="block"></div>
+            <div class="block red-tape"></div>
+          </div>
+          <div class="structure">
+            <div class="politician">👔</div>
+            <div class="politician">🤵</div>
+            <div class="block"></div>
+            <div class="block red-tape"></div>
+            <div class="block"></div>
+          </div>
+          <div class="structure">
+            <div class="politician">👩‍💼</div>
+            <div class="block red-tape"></div>
+            <div class="block red-tape"></div>
+          </div>
+        </div>
+        <div class="game-tagline">Topple the towers of bureaucracy!</div>
+      </div>
+
+      <!-- Waitlist Form -->
+      <form class="waitlist-form" id="waitlist-form" onsubmit="return handleWaitlist(event)">
+        <input type="email" id="waitlist-email" placeholder="Enter your email for early access" required>
+        <button type="submit" id="waitlist-btn">LAUNCH ME IN! 🚀</button>
+      </form>
+      <p class="form-note">Free to play. No spam. Unsubscribe anytime.</p>
+      <div id="waitlist-message"></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="features-header">
+        <h2>Why You'll Love It</h2>
+        <p>More than just flinging — it's political satire meets physics-based chaos.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">🏛️</span>
+          <h3>Real Political Satire</h3>
+          <p>Levels inspired by real government absurdity. Filibuster fortresses, pork barrel pyramids, and gerrymander mazes that would make Escher jealous.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">⚡</span>
+          <h3>Physics-Based Chaos</h3>
+          <p>Every structure crumbles differently. Master the physics to topple towers of red tape with the fewest flings possible. Satisfying destruction guaranteed.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🎯</span>
+          <h3>100+ Levels at Launch</h3>
+          <p>Five chapters of escalating political madness — from Local Lunacy to The Swamp itself. Each with unique mechanics, obstacles, and boss battles.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🏆</span>
+          <h3>Daily Challenges</h3>
+          <p>New levels drop every day based on real political events. Compete on the global leaderboard and prove you're the ultimate bureaucracy buster.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🗳️</span>
+          <h3>Bipartisan Targets</h3>
+          <p>Equal opportunity satire — no party is safe. Red, blue, and everything in between gets the fling treatment. Politics should be fun again.</p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔗</span>
+          <h3>Learn While You Fling</h3>
+          <p>Every level links to real civics facts via GlassPalace Civic. Satire with substance — because knowing the system is the first step to fixing it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section class="chapters" id="chapters">
+    <div class="container">
+      <div class="chapters-header">
+        <h2>Game Chapters</h2>
+        <p>Five chapters of escalating political chaos</p>
+      </div>
+      <div class="chapter-list">
+        <div class="chapter">
+          <div class="chapter-num">1</div>
+          <div class="chapter-info">
+            <h4>Local Lunacy</h4>
+            <p>City councils, zoning boards, and parking ticket pyramids</p>
+          </div>
+          <div class="chapter-icon">🏘️</div>
+        </div>
+        <div class="chapter">
+          <div class="chapter-num">2</div>
+          <div class="chapter-info">
+            <h4>State Shenanigans</h4>
+            <p>Governor's mansions, gerrymander mazes, and budget black holes</p>
+          </div>
+          <div class="chapter-icon">🏛️</div>
+        </div>
+        <div class="chapter">
+          <div class="chapter-num">3</div>
+          <div class="chapter-info">
+            <h4>Capitol Chaos</h4>
+            <p>Filibuster fortresses, committee labyrinths, and pork barrel towers</p>
+          </div>
+          <div class="chapter-icon">🏦</div>
+        </div>
+        <div class="chapter chapter-locked">
+          <div class="chapter-num">4</div>
+          <div class="chapter-info">
+            <h4>The Lobbyist Lair</h4>
+            <p>K Street, revolving doors, and campaign contribution castles</p>
+          </div>
+          <div class="chapter-icon">💰</div>
+        </div>
+        <div class="chapter chapter-locked">
+          <div class="chapter-num">5</div>
+          <div class="chapter-info">
+            <h4>The Swamp</h4>
+            <p>The final boss. Everything you've learned. One epic showdown.</p>
+          </div>
+          <div class="chapter-icon">🐊</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container cta-content">
+      <h2>Ready to Fling?</h2>
+      <p>Be the first to play when we launch. Early access members get exclusive characters and bonus levels.</p>
+      <div class="store-badges">
+        <div class="store-badge">
+          <span class="icon">🍎</span>
+          <div>
+            <span class="label">Coming soon on</span>
+            App Store
+          </div>
+        </div>
+        <div class="store-badge">
+          <span class="icon">▶️</span>
+          <div>
+            <span class="label">Coming soon on</span>
+            Google Play
+          </div>
+        </div>
+      </div>
+      <a href="#waitlist" class="nav-cta" style="font-size:1.1rem; padding: 14px 36px;">JOIN THE WAITLIST 🚀</a>
+    </div>
+  </section>
+
+  <!-- CROSS-PROMO -->
+  <section class="cross-promo">
+    <div class="container">
+      <div class="cross-promo-text">
+        <h3>🏛️ Want the real thing?</h3>
+        <p>Track real legislation and grade your reps at GlassPalace Civic.</p>
+      </div>
+      <a href="https://glasspalace.us" class="cross-promo-link">Visit glasspalace.us →</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-logo">GlassPalace Games</div>
+      <div class="footer-links">
+        <a href="https://glasspalace.us">GlassPalace Civic</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Press Kit</a>
+      </div>
+      <p class="footer-copy">&copy; 2026 GlassPalace. All rights reserved. Satire is protected speech.</p>
+    </div>
+  </footer>
+
+  <!-- SUPABASE + WAITLIST LOGIC -->
+  <script>
+    const SUPABASE_URL = 'https://vsocmojximnnlrzdmeoz.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzb2Ntb2p4aW1ubmxyemRtZW96Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1NTE2MjgsImV4cCI6MjA5MDEyNzYyOH0.y3fC43nOBv4ZMfiaPzPDvVZxwlERS_IFdclHZ1jbQv0';
+
+    // Track page view
+    function trackEvent(eventType, eventData) {
+      fetch(`${SUPABASE_URL}/rest/v1/analytics_events`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          product: 'game',
+          event_type: eventType,
+          event_data: eventData,
+          referrer: document.referrer || null,
+          utm_source: new URLSearchParams(window.location.search).get('utm_source'),
+          utm_medium: new URLSearchParams(window.location.search).get('utm_medium'),
+          utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign'),
+          device_type: window.innerWidth < 768 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop',
+          browser: navigator.userAgent.split(' ').pop()
+        })
+      }).catch(() => {});
+    }
+
+    trackEvent('page_view', { page: 'landing_app' });
+
+    // Waitlist signup
+    async function handleWaitlist(e) {
+      e.preventDefault();
+      const email = document.getElementById('waitlist-email').value.trim();
+      const btn = document.getElementById('waitlist-btn');
+      const msg = document.getElementById('waitlist-message');
+
+      if (!email) return false;
+
+      btn.disabled = true;
+      btn.textContent = 'LAUNCHING...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/waitlist-signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: email,
+            product: 'game',
+            source: 'landing_app',
+            utm_source: new URLSearchParams(window.location.search).get('utm_source'),
+            utm_medium: new URLSearchParams(window.location.search).get('utm_medium'),
+            utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign')
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          msg.className = 'success';
+          msg.textContent = data.status === 'already_registered'
+            ? '🎯 You\'re already on the list! We\'ll be in touch.'
+            : '🎮 You\'re in! We\'ll notify you when it\'s time to fling.';
+          msg.style.display = 'block';
+          document.getElementById('waitlist-email').value = '';
+          if (data.status === 'success') trackEvent('waitlist_signup', { product: 'game', source: 'landing_app' });
+        } else {
+          throw new Error(data.error || 'Signup failed');
+        }
+      } catch (err) {
+        msg.className = 'error';
+        msg.textContent = 'Something went wrong. Please try again.';
+        msg.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'LAUNCH ME IN! 🚀';
+      }
+      return false;
+    }
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
